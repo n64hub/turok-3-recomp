@@ -44,7 +44,9 @@ input. The game hasn't been played past the Breach yet. The same game plays in a
   The game has no map: the N64's L, on Tab, toggles sniper mode; so does the D-pad's Right, on the L key.
 
   The mouse turns and looks as the right stick does, on from the first start (General, Mouse Sensitivity, 50%; 0
-  turns it off and leaves the cursor free). Settings saved by v0.1.x have it at 0: turn it up there.
+  turns it off and leaves the cursor free). Settings saved by v0.1.x have it at 0: turn it up there. The stick's look
+  up and down stays where the stick leaves it; General, Look Spring, Original makes it spring back level as on the
+  console.
 
 ## The ROM
 
