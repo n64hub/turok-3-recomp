@@ -1,0 +1,1 @@
+- **Weapon wheel at 16:9:** holding A or B now shows the wheel's weapons whole and centred in a widescreen window. Before, each weapon's model was taken apart across the top of the screen, an arrow's feathers, shaft and head drawn far apart.

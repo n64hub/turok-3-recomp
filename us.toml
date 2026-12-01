@@ -169,6 +169,22 @@ func = "func_00214FC0"
 before_vram = 0x002151F4
 text = "    { void turok_hud_begin(uint8_t*); turok_hud_begin(rdram); }"
 
+# The weapon wheel (func_002C3E44, its struct the player's +0x1090), drawn in the HUD by func_002CB7FC while A or B is
+# held: the models of the weapons the player holds in a ring at the top of the view, and the pictures of the rest
+# (func_002C3840) faint below them. Under Expand the HUD's automatic anchoring took each model apart by where its
+# triangles sat, so at 16:9 an arrow's feathers, shaft and head were drawn far apart, as it did Turok
+# 2's weapon menu. It is closed out of the HUD from its start to its one jr $ra, so the wheel is drawn as at 4:3,
+# centred in the window, its models whole.
+[[patches.hook]]
+func = "func_002C3E44"
+before_vram = 0x002C3E44
+text = "    { void turok_hud_end(uint8_t*); turok_hud_end(rdram); }"
+
+[[patches.hook]]
+func = "func_002C3E44"
+before_vram = 0x002C4040
+text = "    { void turok_hud_begin(uint8_t*); turok_hud_begin(rdram); }"
+
 # The camera (func_0028EA30, Turok 2's func_0027D160) has made its float view-projection matrix (+0x1E0 of its struct,
 # s4) and the display list's copy of it (func_0025FE24, guMtxF2L): widened from here for the culling, which reads the
 # float one.
