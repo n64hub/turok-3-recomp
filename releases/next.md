@@ -1,0 +1,1 @@
+- **Boss health bar at 16:9:** the Oblivion Gunship's health bar is now whole in a widescreen window. Before, it was split in two, its halves drawn apart with a gap between them.
