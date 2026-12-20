@@ -98,7 +98,7 @@ Turok 3 runs Turok 2's engine with its renderer rewritten, so most of Turok 2's 
   wheel, once a frame, the bots first and player 1 last; players are 0x15F8 apart, struct and object one address. The
   mouse look's hooks call the engine only for `t3_mouse_player` (`src/game/mouse_player.cpp`): the player whose
   controller pointer, +0xD38, is port 1's controller struct (0x80131ED0). Bots read their own (0x80132990); +0x146C is
-  1 for a bot, +0x06D4 the player's place in the list (`docs/reports/m1_diagnosis.md`).
+  1 for a bot, +0x06D4 the player's place in the list.
 - The VI mode the game builds for itself (func_00406364) puts field 0's origin at the framebuffer's start, where
   libultra's modes put it one row in. RT64 finds the framebuffer at that origin on N64Recomp-browser v0.186.0 and later
   (its `docs/forks.md`, rt64 f5afe59); before that the desktop build showed the VI's RAM at 1x, never wider than 4:3.

@@ -16,8 +16,8 @@
 
 // The game walks and strafes on the C buttons and turns and looks with the control stick; Z fires, R jumps, A and B
 // change weapon (a tap; a hold opens the weapon wheel) and D-pad Right toggles sniper mode on a weapon with a scope
-// (func_002C5FA8). L does nothing in a match (docs/reports/m4_pc_feel.md), and the game has no map, unlike Turok 1 and
-// 2, where L shows one. Here that is the layout a shooter has today: walking on the left stick (and WASD), looking on
+// (func_002C5FA8). L does nothing in a match (the layout copies the pad as it is, func_00250B00, and only a counter,
+// func_002CCAA4, reads L), and the game has no map, unlike Turok 1 and 2, where L shows one. Here that is the layout a shooter has today: walking on the left stick (and WASD), looking on
 // the right stick (and the arrow keys, and the mouse: src/main/mouse_motion.cpp), firing on the right trigger (and the
 // left mouse button), jumping on the bottom face button (and Space), the weapons on the shoulder buttons (and Q and E,
 // and the mouse wheel) and sniper mode on the top face button (and Tab, and the right mouse button), all D-pad Right.
@@ -48,7 +48,7 @@ static void set_default_bindings() {
     key(GameInput::START, { SDL_SCANCODE_RETURN });
     key(GameInput::DPAD_LEFT, { SDL_SCANCODE_J });
     key(GameInput::DPAD_RIGHT, { SDL_SCANCODE_L, SDL_SCANCODE_TAB });
-    // L does nothing in a match (docs/reports/m4_pc_feel.md): left unbound, as RecompFrontend's default would put it
+    // L does nothing in a match: left unbound, as RecompFrontend's default would put it
     // on E, which changes weapon.
     key(GameInput::L, {});
     key(GameInput::DPAD_UP, { SDL_SCANCODE_I });

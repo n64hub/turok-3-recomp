@@ -1,4 +1,4 @@
-// Whose look the mouse turns (docs/reports/m1_diagnosis.md). In a match every player, the bots too, runs the player's
+// Whose look the mouse turns. In a match every player, the bots too, runs the player's
 // look (func_002CF978), its ladder look (func_002D26F4) and its weapon wheel (func_002C4508) once a frame, the bots
 // first and player 1 last. lib/turok-engine's mouse look doesn't know whose look calls it: the first of the frame took
 // all of the mouse's movement and its held pitch, so a bot turned with the mouse and player 1 never did. us.toml's hooks

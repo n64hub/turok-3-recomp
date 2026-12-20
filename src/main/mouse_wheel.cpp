@@ -1,11 +1,12 @@
-// The mouse wheel changes weapon (docs/roadmap.md, M3): wheel down the next weapon, wheel up the previous one, as a
+// The mouse wheel changes weapon: wheel down the next weapon, wheel up the previous one, as a
 // PC shooter does. The game changes weapon on a short press of A (the next) and of B (the previous), its manual's
 // controls page; held, either opens the weapon wheel instead (us.toml, func_002C3E44), so each wheel step becomes a
 // press short enough not to open it, with a gap before the next so the game sees each press apart. RecompFrontend
 // binds no mouse wheel, so it's fixed here, on port 1 alongside the mouse's look and left button
 // (src/main/main.cpp's get_n64_input).
 //
-// Steps only count while the keyboard and mouse player has control: its look ran within the last 200 ms
+// Steps only count while the game holds the cursor (SDL's relative mode, as for the motion: not over RecompFrontend's
+// menus) and the keyboard and mouse player has control: its look ran within the last 200 ms
 // (t3_mouse_player_active, src/game/mouse_player.cpp). In the menus, the pause menu and the scenes the look doesn't
 // run, so the wheel there neither presses A, which selects, nor queues picks for later. At most four steps wait at
 // once, so a long spin doesn't keep changing weapon after the wheel stops.
@@ -50,7 +51,7 @@ namespace {
             if (event->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
                 y = -y;
             }
-            if (y != 0 && t3_mouse_player_active()) {
+            if (y != 0 && SDL_GetRelativeMouseMode() && t3_mouse_player_active()) {
                 int now = queued.load();
                 int next;
                 do {

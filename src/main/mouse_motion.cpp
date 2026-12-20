@@ -1,4 +1,4 @@
-// The mouse's movement for mouse look (docs/roadmap.md, M4), taken from SDL's motion events as they come instead of
+// The mouse's movement for mouse look, taken from SDL's motion events as they come instead of
 // at the controller reads. The reads run on their own thread at the retrace, not in step with the game's frames
 // (30 a second), so a frame's look took one read's movement, or two, or none: a slow pan turned unevenly. Here each
 // event's movement goes to lib/turok-engine's pending motion at once (turok::add_mouse_motion), and the player's look
