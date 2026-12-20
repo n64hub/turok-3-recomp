@@ -399,18 +399,31 @@ static void load_input_script(const char* path) {
     fclose(f);
 }
 
+
 static bool get_n64_input(int player_index, uint16_t* buttons_out, float* x_out, float* y_out) {
     bool ret = recompinput::profiles::get_n64_input(player_index, buttons_out, x_out, y_out);
-    // Mouse look: the mouse's movement since the last poll goes to the engine, which turns the player's view by it in
-    // the game's own look code (us.toml, lib/turok-engine/src/mouse_look.cpp), as far as the mouse moved and at once,
-    // instead of making it a stick deflection the game turns at a rate (General, Mouse Sensitivity; 0 turns it off and
-    // leaves the cursor free). The left button fires (Z): RecompFrontend binds no mouse buttons.
+    // Mouse look: the mouse's movement goes to the engine from SDL's events (src/main/mouse_motion.cpp), which turns
+    // the player's view by it in the game's own look code (us.toml, lib/turok-engine/src/mouse_look.cpp), as far as
+    // the mouse moved and at once, instead of making it a stick deflection the game turns at a rate (General, Mouse
+    // Sensitivity; 0 turns it off and leaves the cursor free). RecompFrontend binds no mouse buttons: here the left
+    // fires (Z), the right zooms (D-pad Right) and the wheel changes weapon (src/main/mouse_wheel.cpp).
     if (player_index == 0 && recompui::config::general::get_mouse_sensitivity() != 0 && !recompinput::game_input_disabled()) {
-        float dx = 0.0f, dy = 0.0f;
-        recompinput::get_mouse_deltas(&dx, &dy);
-        turok::add_mouse_motion(dx, dy);
-        if (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
+        uint32_t mouse_buttons = SDL_GetMouseState(nullptr, nullptr);
+        if (mouse_buttons & SDL_BUTTON(SDL_BUTTON_LEFT)) {
             *buttons_out |= 0x2000; // Z
+            ret = true;
+        }
+        // The right button zooms: a press of D-pad Right toggles sniper mode on a weapon with a scope (func_002C5FA8
+        // tests it, pressed and held, in the player's buttons at +0xD4C/+0xD50; weapons 6, 7, 10 and 13 of the table at
+        // 0x8010BAC8 have one). L doesn't: the default layout copies the pad as it is (func_00250B00), and nothing in a
+        // match reads L.
+        if (mouse_buttons & SDL_BUTTON(SDL_BUTTON_RIGHT)) {
+            *buttons_out |= 0x0100; // D-pad Right
+            ret = true;
+        }
+        // The wheel: down the next weapon (A), up the previous (B), as short presses (src/main/mouse_wheel.cpp).
+        if (uint16_t wheel = t3::mouse_wheel_buttons()) {
+            *buttons_out |= wheel;
             ret = true;
         }
     }
@@ -573,6 +586,8 @@ int main(int argc, char** argv) {
     recompinput::players::set_player_count_range(1, 4);
 
     t3::init_config();
+    t3::mouse_wheel_init();
+    t3::mouse_motion_init();
 
     recompui::register_launcher_init_callback(on_launcher_init);
     recompui::register_launcher_update_callback(on_launcher_update);

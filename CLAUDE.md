@@ -84,12 +84,21 @@ Turok 3 runs Turok 2's engine with its renderer rewritten, so most of Turok 2's 
   draws their swirling backdrop as a 3D mesh that covers no more than 16:9 and converts its float matrix at 0x00415634,
   where a wider window widens it.
 - The keyboard and mouse are Turok 2's: `src/game/config.cpp` binds a shooter's layout to the game's C buttons
-  (walking), stick (looking), Z (fire) and R (jump), and `src/main/main.cpp` hands the mouse's movement to the engine's
-  mouse look, which us.toml's hook in the player's look (func_002CF978) adds to the yaw and pitch, and makes its left
-  button Z; `--input <file>` plays a scripted controller for tests (its comment says the format). The game looks down
-  with the stick pushed up, as a plane's stick (seen on the page: the up arrow held looked at the floor), so the up
-  arrow and the right stick push the stick down: up looks up. The menus read the stick too, as direction bits, which
-  us.toml swaps back so that up moves their cursor up.
+  (walking), stick (looking), Z (fire) and R (jump). `src/main/mouse_motion.cpp` hands the mouse's movement, from SDL's
+  events, on PaxDino's sensitivity curve and with Invert Mouse Y, to the engine's mouse look, which us.toml's hook in
+  the player's look (func_002CF978) adds to the yaw and pitch. `src/main/main.cpp` makes the left button Z and the
+  right D-pad Right, and `src/main/mouse_wheel.cpp` makes each wheel step a short press of A (down, the next weapon) or
+  B (up, the previous): a tap of either changes weapon, and only a hold opens the weapon wheel. The sniper zoom is
+  D-pad Right (func_002C5FA8 toggles it on a weapon with a scope), not L, which nothing in a match reads; Tab and the
+  controller's top face button press it too. `--input <file>` plays a scripted controller for tests (its comment says
+  the format). The game looks down with the stick pushed up, as a plane's stick (seen on the page: the up arrow held
+  looked at the floor), so the up arrow and the right stick push the stick down: up looks up. The menus read the stick
+  too, as direction bits, which us.toml swaps back so that up moves their cursor up.
+- In a match every player, the bots too, runs the player's look (func_002CF978), its ladder look and its weapon
+  wheel, once a frame, the bots first and player 1 last; players are 0x15F8 apart, struct and object one address. The
+  mouse look's hooks call the engine only for `t3_mouse_player` (`src/game/mouse_player.cpp`): the player whose
+  controller pointer, +0xD38, is port 1's controller struct (0x80131ED0). Bots read their own (0x80132990); +0x146C is
+  1 for a bot, +0x06D4 the player's place in the list (`docs/reports/m1_diagnosis.md`).
 - The VI mode the game builds for itself (func_00406364) puts field 0's origin at the framebuffer's start, where
   libultra's modes put it one row in. RT64 finds the framebuffer at that origin on N64Recomp-browser v0.186.0 and later
   (its `docs/forks.md`, rt64 f5afe59); before that the desktop build showed the VI's RAM at 1x, never wider than 4:3.
