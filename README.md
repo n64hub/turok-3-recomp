@@ -37,16 +37,19 @@ input. The game hasn't been played past the Breach yet. The same game plays in a
   | Look | mouse, or the arrow keys | right stick |
   | Fire | left mouse button, or Left Ctrl | right trigger |
   | Jump | Space | bottom face button, or the left trigger |
-  | Change weapon | Q and E | the shoulder buttons |
-  | Sniper mode, on a weapon that has one | Tab | top face button |
+  | Change weapon | mouse wheel (down the next, up the previous), or Q and E | the shoulder buttons |
+  | Sniper mode, on a weapon that has a scope | right mouse button, or Tab | top face button |
   | Pause | Enter | Start |
 
-  The game has no map: the N64's L, on Tab, toggles sniper mode; so does the D-pad's Right, on the L key.
+  The game has no map, and its L does nothing in a match: sniper mode is the D-pad's Right, which the right mouse
+  button, Tab, the L key and the top face button press. A quick press of the weapon buttons or a wheel step changes weapon;
+  holding one opens the weapon wheel.
 
-  The mouse turns and looks as the right stick does, on from the first start (General, Mouse Sensitivity, 50%; 0
-  turns it off and leaves the cursor free). Settings saved by v0.1.x have it at 0: turn it up there. The stick's look
-  up and down stays where the stick leaves it; General, Look Spring, Original makes it spring back level as on the
-  console.
+  The mouse turns and looks with its raw movement, as in a PC shooter, in single player and in Botmatch, on from the
+  first start (General, Mouse Sensitivity, 50%: the bottom of the slider is half as fast and 100% three times as fast,
+  and 0 turns it off and leaves the cursor free; Invert Mouse Y flips its look up and down). Settings saved by v0.1.x
+  have it at 0: turn it up there. The stick's look up and down stays where the stick leaves it; General, Look Spring,
+  Original makes it spring back level as on the console.
 
 ## The ROM
 

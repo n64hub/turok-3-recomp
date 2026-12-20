@@ -250,11 +250,13 @@ value = 0x3C020008
 # turok_wheel_pointer moves a pointer from the wheel's centre by the mouse's movement. Once it's far enough out its
 # direction is the stick, x in a0 (a3 unsigned) and y in a1 (a2), 104 long, at which the slots each take an eighth of
 # the circle (a diagonal where |x| and |y| are within 56 of each other), and v0, the stick within the wheel's dead zone
-# (x*x + y*y < 3600), is cleared. The stick past the dead zone chooses instead.
+# (x*x + y*y < 3600), is cleared. The stick past the dead zone chooses instead. Only for the keyboard and mouse
+# player (src/game/mouse_player.cpp; the player is the callers' s2, a0 here until it's read over): a bot's wheel, in a
+# match, keeps its own stick and leaves the mouse alone.
 [[patches.hook]]
 func = "func_002C4508"
 before_vram = 0x002C4538
-text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y; ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; if (turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 104.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 104.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
+text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); int t3_mouse_player(uint8_t*, uint32_t); float x, y; ctx->r5 = (gpr)(int32_t)-(int32_t)ctx->r5; ctx->r6 = (gpr)(uint8_t)-(int8_t)ctx->r6; if (t3_mouse_player(rdram, (uint32_t)ctx->r18) && turok_wheel_pointer(ctx->r2 == 0, &x, &y)) { int32_t sx = (int32_t)(x * 104.0f + (x < 0.0f ? -0.5f : 0.5f)), sy = (int32_t)(y * 104.0f + (y < 0.0f ? -0.5f : 0.5f)); ctx->r4 = (gpr)sx; ctx->r7 = (gpr)(uint8_t)sx; ctx->r5 = (gpr)sy; ctx->r6 = (gpr)(uint8_t)sy; ctx->r2 = 0; } }"
 
 # Mouse look (lib/turok-engine/src/mouse_look.cpp): the mouse turns the view itself instead of being added to the stick.
 # The player's look on foot (func_002CF978, Turok 2's func_0024EF70: its struct in s0, its object in s2, the limits of
@@ -262,27 +264,30 @@ text = "    { uint32_t turok_wheel_pointer(uint32_t, float*, float*); float x, y
 # right) and is about to move the pitch (+0xDD0, radians, growing upwards) towards a target it makes of the stick, in a1,
 # so that the look eases to the stick's angle and springs back level when the stick is let go: the engine adds the
 # mouse's movement to both, and turok_spring_look makes the stick tilt the view up and down at a rate instead, holding
-# where it's left.
+# where it's left. In a match every player runs this look, the bots first and player 1 last, and the engine doesn't know
+# whose it is: it's called only for the keyboard and mouse player (src/game/mouse_player.cpp), and the others look as
+# the game made them.
 [[patches.hook]]
 func = "func_002CF978"
 before_vram = 0x002CFBF4
-text = "    { void turok_spring_look(uint8_t*, uint32_t, float, uint32_t, float, gpr*, float, float); union { int32_t i; float f; } lo = { MEM_W(0x10, ctx->r17) }, hi = { MEM_W(0x14, ctx->r17) }; turok_spring_look(rdram, (uint32_t)ctx->r18 + 0x6C, 1.0f, (uint32_t)ctx->r16 + 0xDD0, 1.0f, &ctx->r5, lo.f, hi.f); }"
+text = "    { void turok_spring_look(uint8_t*, uint32_t, float, uint32_t, float, gpr*, float, float); int t3_mouse_player(uint8_t*, uint32_t); union { int32_t i; float f; } lo = { MEM_W(0x10, ctx->r17) }, hi = { MEM_W(0x14, ctx->r17) }; if (t3_mouse_player(rdram, (uint32_t)ctx->r16)) turok_spring_look(rdram, (uint32_t)ctx->r18 + 0x6C, 1.0f, (uint32_t)ctx->r16 + 0xDD0, 1.0f, &ctx->r5, lo.f, hi.f); }"
 
 # The same on a ladder (func_002D26F4, the player's state 15: its struct in s0, its object in s1), which doesn't turn
 # the body: it eases a head turn (+0xDD4, radians, growing to the right, which the camera adds to the object's yaw)
 # towards the stick's left and right times 200 degrees, before the call at 0x002D280C, and the pitch (+0xDD0) towards
 # its up and down within 90 degrees, before the call at 0x002D286C, the targets in a1, and both spring back once the
 # stick is let go. turok_spring_turn holds the head's turn with the mouse's left and right movement, and
-# turok_spring_pitch the pitch, the one held on foot, with its up and down.
+# turok_spring_pitch the pitch, the one held on foot, with its up and down. Both only for the keyboard and mouse player,
+# as on foot: the bots climb ladders too.
 [[patches.hook]]
 func = "func_002D26F4"
 before_vram = 0x002D280C
-text = "    { void turok_spring_turn(uint8_t*, uint32_t, float, gpr*, float, float); turok_spring_turn(rdram, (uint32_t)ctx->r16 + 0xDD4, 1.0f, &ctx->r5, -3.4906585f, 3.4906585f); }"
+text = "    { void turok_spring_turn(uint8_t*, uint32_t, float, gpr*, float, float); int t3_mouse_player(uint8_t*, uint32_t); if (t3_mouse_player(rdram, (uint32_t)ctx->r16)) turok_spring_turn(rdram, (uint32_t)ctx->r16 + 0xDD4, 1.0f, &ctx->r5, -3.4906585f, 3.4906585f); }"
 
 [[patches.hook]]
 func = "func_002D26F4"
 before_vram = 0x002D286C
-text = "    { void turok_spring_pitch(uint8_t*, uint32_t, float, gpr*, float, float); turok_spring_pitch(rdram, (uint32_t)ctx->r16 + 0xDD0, 1.0f, &ctx->r5, -1.5707964f, 1.5707964f); }"
+text = "    { void turok_spring_pitch(uint8_t*, uint32_t, float, gpr*, float, float); int t3_mouse_player(uint8_t*, uint32_t); if (t3_mouse_player(rdram, (uint32_t)ctx->r16)) turok_spring_pitch(rdram, (uint32_t)ctx->r16 + 0xDD0, 1.0f, &ctx->r5, -1.5707964f, 1.5707964f); }"
 
 # A retrace sooner (lib/turok-engine's src/frame_pacing.cpp and docs/input_lag.md): the frame starts a retrace before
 # the one it is swapped in at, not right after the swap before it, so it reads the pad and moves the world that much

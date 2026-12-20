@@ -242,10 +242,13 @@ add_executable(Turok3Recompiled)
 
 target_sources(Turok3Recompiled PRIVATE
     ${CMAKE_SOURCE_DIR}/src/main/main.cpp
+    ${CMAKE_SOURCE_DIR}/src/main/mouse_wheel.cpp
+    ${CMAKE_SOURCE_DIR}/src/main/mouse_motion.cpp
     ${CMAKE_SOURCE_DIR}/src/main/crash_trace.cpp
     ${CMAKE_SOURCE_DIR}/src/main/crash_report.cpp
     ${CMAKE_SOURCE_DIR}/src/main/register_overlays.cpp
     ${CMAKE_SOURCE_DIR}/src/game/config.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/mouse_player.cpp
     ${CMAKE_SOURCE_DIR}/src/game/recomp_api.cpp
     ${CMAKE_SOURCE_DIR}/src/game/widescreen.cpp
     # The engine the Turok games share (lib/turok-engine/README.md).
