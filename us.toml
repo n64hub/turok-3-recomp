@@ -143,6 +143,21 @@ func = "func_0028D318"
 before_vram = 0x0028D5DC
 text = "    { void turok_hud_end(uint8_t*); turok_hud_end(rdram); }"
 
+# The weapon in the player's hands (lib/turok-engine's docs/widescreen.md, 'The weapon'): func_002C94B0 clears Z, sets
+# its clip ratio and draws the held weapon with func_002379A4 at 0x002C96B4. Its bones' matrices move from rest and turn
+# back as it sways and changes animation, which RT64 takes for jumps and snaps above 30 a second, so the bow's limbs
+# came apart from its grip while turning and its arm and arrow jumped from idle to walking. The call is wrapped in the
+# engine's matrix group, which always interpolates them; every early return jumps past both hooks.
+[[patches.hook]]
+func = "func_002C94B0"
+before_vram = 0x002C96B0
+text = "    { void turok_weapon_begin(uint8_t*); turok_weapon_begin(rdram); }"
+
+[[patches.hook]]
+func = "func_002C94B0"
+before_vram = 0x002C96BC
+text = "    { void turok_weapon_end(uint8_t*); turok_weapon_end(rdram); }"
+
 # The messages, drawn in the middle of the HUD (func_002CB7FC, from func_0028D318 by way of func_002D523C) and left out
 # of it: lines of letters centred on the screen, which the HUD's automatic anchoring would take apart by where each
 # letter sits. The Breach's "New Objective / Get to the breach and stop Oblivion", in the screen's top quarter, had its

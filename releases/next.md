@@ -1,0 +1,1 @@
+- **The weapon in your hands moves smoothly above 30 frames a second:** with Framerate above Original, the bow and the other weapons came apart while you turned (the bow's limbs bending off its grip) and the bow's arm and arrow jumped as it swayed or changed from standing to walking. Their movement is now drawn between the game's frames as the world's is.
