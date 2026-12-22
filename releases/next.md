@@ -1,0 +1,1 @@
+- **The weapon is no longer cut off in widescreen:** with the aspect set to Expand, the weapon in your hand could end in a straight cut at the old 4:3 edge on the right, from the Breach's first rooms on (wherever its wall screens are drawn), with the world past that edge black. It is now drawn across the whole wide screen.
