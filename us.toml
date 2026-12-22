@@ -146,10 +146,11 @@ text = "    { void turok_hud_end(uint8_t*); turok_hud_end(rdram); }"
 # The weapon in the player's hands (lib/turok-engine's docs/widescreen.md, 'The weapon'): func_002C94B0 clears Z, sets
 # its clip ratio, opens a draw batch (func_0025DE70), queues the held weapon into it (func_002379A4 at 0x002C96B4) and
 # writes the batch into the frame's list (func_0025DEB8 at 0x002C96BC). The weapon's eight bones are matrices of its
-# own, outside the world's, which RT64 left uninterpolated above 30 a second: the bow's limbs came apart from its grip
-# while turning and its arm and arrow jumped as it swayed. The batch, from its opening to its writing, is wrapped in the
-# engine's matrix group, which interpolates them; the early returns land on the closing hook, which does nothing when
-# the group is not open.
+# own, in the world's space, so they move with the view. RT64 puts a matrix that starts or turns back that fast straight
+# at its new place instead of between the two: on a quick turn above 30 a second the bow's far parts (its limb, its
+# arrow) jumped a game frame ahead of the hand and stretched the mesh between them. The batch, from its opening to its
+# writing, is wrapped in the engine's matrix group, which always interpolates them; the early returns land on the
+# closing hook, which does nothing when the group is not open.
 [[patches.hook]]
 func = "func_002C94B0"
 before_vram = 0x002C96B0
