@@ -5,25 +5,20 @@
 // sized to cover the game's 4:3 view with some to spare. RT64 widens the 3D to the window by itself, and up to 16:9
 // the mesh still covers it; in a wider window its edge shows, the corners black and, at 21:9, strips down the sides.
 // The menu code (func_00414FD0, in us.toml) builds the mesh's float matrix and converts it for the display list; before
-// that, the matrix's view x and y are scaled by the window's aspect over 16:9, so a wider window sees the swirl as a
-// 16:9 one does, a little closer. Nothing changes at 16:9 and narrower, or outside Expand.
+// that, the matrix's view x and y are scaled by the picture's aspect over 16:9, so a wider one sees the swirl as a 16:9
+// one does, a little closer. The picture is the window's shape, or 2:1 in a narrower window at the game's Letter Box
+// resolution. Nothing changes in a picture of 16:9 and narrower, or outside Expand.
 #include <cstdint>
 #include <cstring>
 
 #include "recomp.h"
-#include "recompui/recompui.h"
 #include "turok_engine.h"
 
 extern "C" void t3_widen_menu_backdrop(uint8_t* rdram, uint32_t matrix) {
     if (!turok::widescreen_active() || matrix == 0) {
         return;
     }
-    int width = 0, height = 0;
-    recompui::get_window_size(width, height);
-    if (width <= 0 || height <= 0) {
-        return;
-    }
-    float scale = ((float)width / (float)height) / (16.0f / 9.0f);
+    float scale = turok::picture_aspect() / (16.0f / 9.0f);
     if (scale <= 1.0f) {
         return;
     }
