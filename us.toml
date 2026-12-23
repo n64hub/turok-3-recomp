@@ -329,3 +329,25 @@ text = "    { void turok_frame_sent(uint8_t*); turok_frame_sent(rdram); }"
 func = "func_00281BAC"
 before_vram = 0x00281E48
 text = "    { void turok_retrace(uint8_t*); turok_retrace(rdram); }"
+
+# The characters' shadows (src/game/shadows.cpp). func_0025C300 draws a character's silhouette (its object the last
+# argument, at 0x208 of the stack) into a small image, seen along the light through a window round the character's own
+# position, and func_0025CD7C lays the image on a square on the floor. A body thrown away from that position by its death
+# left the window, and its shadow was cut or gone. The first hook is where the light's matrix (s3) is ready and its
+# command the next in the list, the second where the silhouette's list is written: the window moves and widens there to
+# hold the body, the scale (f20) with it. The third, before the square is drawn, gives it the same place: the position
+# (a1) and the light's eye (a2), kept where the scale's matrix was (0x120 of the stack, not read again).
+[[patches.hook]]
+func = "func_0025C300"
+before_vram = 0x0025C760
+text = "    { void t3_shadow_begin(uint8_t*, uint32_t); t3_shadow_begin(rdram, (uint32_t)ctx->r19); }"
+
+[[patches.hook]]
+func = "func_0025C300"
+before_vram = 0x0025CB30
+text = "    { float t3_shadow_fit(uint8_t*, uint32_t, uint32_t, float, uint32_t, uint32_t); uint32_t sp = (uint32_t)ctx->r29; ctx->f20.fl = t3_shadow_fit(rdram, (uint32_t)MEM_W(0x208, ctx->r29) + 0x8, sp + 0x1A0, ctx->f20.fl, sp + 0x120, sp + 0x130); }"
+
+[[patches.hook]]
+func = "func_0025C300"
+before_vram = 0x0025CD28
+text = "    { int t3_shadow_moved(void); if (t3_shadow_moved()) { ctx->r5 = ctx->r29 + 0x120; ctx->r6 = ctx->r29 + 0x130; } }"
