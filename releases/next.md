@@ -1,0 +1,2 @@
+- **Characters' shadows stay whole as you look down at them:** from close by and looking steeply down, part of a character's shadow was cut off along a level line, or all of it vanished, and it came back as you looked up again. It is now drawn from every angle, as on the N64.
+- **A dying mutant keeps its shadow:** the game draws a shadow only within a small area around the spot where the character stood, so a mutant thrown on its back lost the shadow of its limbs or body along a straight line, or all of it. The shadow now follows the body.
