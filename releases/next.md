@@ -1,0 +1,1 @@
+- **The weapon in your hands moves smoothly above 30 frames a second:** with Framerate above Original, the bow came apart while you turned (its grip stretching away from the hand) and twitched as you started and stopped walking. The held weapon's movement is now drawn between the game's frames as the world's is.
